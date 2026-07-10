@@ -59,15 +59,18 @@ def initiate_payment_request(request):
 	provider = data.get('provider', 'MPESA')
 	phone_number = data.get('phone_number')
 	amount = data.get('amount')
-	if not parking_session_id or not phone_number or amount is None:
-		return _json_error('parking_session_id, phone_number and amount are required')
+	number_plate = data.get('number_plate')
+	if not parking_session_id or not phone_number or not amount or number_plate is None:
+		return _json_error('parking_session_id, phone_number, amount and number plate  are required')
 	try:
 		from vehicles.models import ParkingSession
 		session = ParkingSession.objects.get(session_id=parking_session_id)
 	except ParkingSession.DoesNotExist:
 		return _json_error('parking session not found', status=404)
+	if session.vehicle.plate_number != number_plate:
+		return _json_error('Number plate Does not match the parking session', status=404)
 	try:
-		payment = initiate_payment(session, amount, phone_number, provider=provider)
+		payment = initiate_payment(session, amount, phone_number,number_plate ,provider=provider)
 	except ValueError as exc:
 		return _json_error(str(exc), status=422)
 	return JsonResponse({

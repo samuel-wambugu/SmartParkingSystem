@@ -2,6 +2,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path('api/auth/home/', views.Home, name='home'),
 	path('api/auth/register/', views.register_account, name='register_account'),
 	path('api/auth/login/', views.login_account, name='login_account'),
 	path('api/auth/logout/', views.logout_account, name='logout_account'),

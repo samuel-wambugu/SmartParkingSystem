@@ -1,6 +1,6 @@
 import json
 from datetime import timedelta
-
+from django.shortcuts import render
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from django.db.models import Sum, Q
@@ -267,3 +267,6 @@ def report_unpaid_fines(request):
 	]
 	total_outstanding = sum(float(item['amount']) for item in records)
 	return JsonResponse({'count': len(records), 'total_outstanding': round(total_outstanding, 2), 'fines': records})
+
+def Home(request):
+	return render(request,'interface/home.html')

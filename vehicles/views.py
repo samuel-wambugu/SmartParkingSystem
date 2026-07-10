@@ -9,8 +9,10 @@ from django.utils import timezone
 from .models import Vehicle, ParkingSlot, ParkingSession, ParkingTariff, EnforcementFine, AuthorityAlert
 from payments.services import initiate_payment
 from SmartParkingSystem.auth_utils import require_api_key, require_token, require_roles
-
-
+from interface.models import UserProfile
+from django.contrib import messages
+from django.utils import timezone
+ 
 def _bad_request(message):
 	return HttpResponse(json.dumps({'error': message}), status=400, content_type='application/json')
 
@@ -307,4 +309,6 @@ def resend_authority_alert(request, alert_id):
 	alert.sent_at = timezone.now()
 	alert.save(update_fields=['status', 'sent_at'])
 	return JsonResponse(_serialize_alert(alert))
+
+
 

@@ -1,7 +1,7 @@
 import uuid
 from decimal import Decimal
 from django.utils import timezone
-
+from django.contrib import messages
 from .models import PaymentTransaction
 from .providers import get_payment_provider_client, PaymentProviderError
 
@@ -10,7 +10,7 @@ def _build_checkout_request_id():
 	return uuid.uuid4().hex
 
 
-def initiate_payment(parking_session, amount, phone_number, provider='MPESA'):
+def initiate_payment(parking_session, amount, phone_number,provider='MPESA'):
 	provider = provider.upper()
 	transaction_id = uuid.uuid4().hex[:20]
 	checkout_request_id = _build_checkout_request_id()
@@ -21,6 +21,7 @@ def initiate_payment(parking_session, amount, phone_number, provider='MPESA'):
 		'phone_number': phone_number,
 		'checkout_request_id': checkout_request_id,
 	}
+
 	if provider == 'MPESA':
 		request_payload['merchant_reference'] = f'PARK-{parking_session.session_id}'
 		request_payload['account_reference'] = parking_session.plate_number
