@@ -20,6 +20,23 @@ class IsAdmin(RolePermission):
     allowed_roles = {User.Role.ADMIN}
 
 
+class IsCountyAdmin(RolePermission):
+    allowed_roles = {User.Role.ADMIN, User.Role.COUNTY_ADMIN}
+
+
+class IsMotorist(RolePermission):
+    allowed_roles = {User.Role.MOTORIST}
+
+
+class IsMotoristOrStaff(RolePermission):
+    allowed_roles = {
+        User.Role.MOTORIST,
+        User.Role.ADMIN,
+        User.Role.COUNTY_ADMIN,
+        User.Role.ATTENDANT,
+    }
+
+
 class IsRevenueOfficer(RolePermission):
     allowed_roles = {User.Role.REVENUE_OFFICER}
 
@@ -37,24 +54,25 @@ class IsOperatorOwner(RolePermission):
 
 
 class IsAdminOrRevenueOfficer(RolePermission):
-    allowed_roles = {User.Role.ADMIN, User.Role.REVENUE_OFFICER}
+    allowed_roles = {User.Role.ADMIN, User.Role.COUNTY_ADMIN, User.Role.REVENUE_OFFICER}
 
 
 class IsAdminOrEnforcement(RolePermission):
-    allowed_roles = {User.Role.ADMIN, User.Role.ENFORCEMENT}
+    allowed_roles = {User.Role.ADMIN, User.Role.COUNTY_ADMIN, User.Role.ENFORCEMENT}
 
 
 class IsAdminOrAttendant(RolePermission):
-    allowed_roles = {User.Role.ADMIN, User.Role.ATTENDANT}
+    allowed_roles = {User.Role.ADMIN, User.Role.COUNTY_ADMIN, User.Role.ATTENDANT}
 
 
 class IsAdminOrOwner(RolePermission):
-    allowed_roles = {User.Role.ADMIN, User.Role.OPERATOR_OWNER}
+    allowed_roles = {User.Role.ADMIN, User.Role.COUNTY_ADMIN, User.Role.OPERATOR_OWNER}
 
 
 class IsParkingUser(RolePermission):
     allowed_roles = {
         User.Role.ADMIN,
+        User.Role.COUNTY_ADMIN,
         User.Role.REVENUE_OFFICER,
         User.Role.ENFORCEMENT,
         User.Role.ATTENDANT,
@@ -91,10 +109,19 @@ def owner_queryset(queryset, user):
     model_name = queryset.model.__name__
     if model_name == 'ParkingLocation':
         return queryset.filter(owner=user)
-    if model_name in {'ParkingSlot', 'ParkingSession'}:
-        return queryset.filter(parking_slot__location__owner=user)
+    if model_name == 'ParkingSlot':
+        return queryset.filter(location__owner=user)
+    if model_name == 'ParkingSession':
+        from django.db.models import Q
+        return queryset.filter(
+            Q(location__owner=user) | Q(location__isnull=True, parking_slot__location__owner=user)
+        )
     if model_name == 'PaymentTransaction':
-        return queryset.filter(parking_session__parking_slot__location__owner=user)
+        from django.db.models import Q
+        return queryset.filter(
+            Q(parking_session__location__owner=user)
+            | Q(parking_session__location__isnull=True, parking_session__parking_slot__location__owner=user)
+        )
     return queryset.none()
 
 

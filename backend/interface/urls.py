@@ -3,6 +3,11 @@ from . import views
 
 urlpatterns = [
     path('api/auth/home/', views.Home, name='home'),
+	path('api/v1/auth/register/', views.register_motorist, name='register_motorist'),
+	path('api/v1/notifications/', views.list_notifications, name='list_notifications'),
+	path('api/v1/notifications/read-all/', views.mark_all_notifications_read, name='read_all_notifications'),
+	path('api/v1/notifications/<int:notification_id>/read/', views.mark_notification_read, name='mark_notification_read'),
+	path('api/v1/admin/overview/', views.admin_overview, name='admin_overview'),
 	path('api/v1/auth/token/', views.login_account, name='token_login'),
 	path('api/v1/auth/token/refresh/', views.refresh_token, name='token_refresh'),
 	path('api/auth/logout/', views.logout_account, name='logout_account'),

@@ -10,11 +10,13 @@ def generate_api_token():
 
 class User(AbstractUser):
     class Role(models.TextChoices):
-        ADMIN = 'ADMIN', 'Administrator'
+        ADMIN = 'ADMIN', 'System administrator'
+        COUNTY_ADMIN = 'COUNTY_ADMIN', 'County administrator'
         REVENUE_OFFICER = 'REVENUE_OFFICER', 'Revenue officer'
         ENFORCEMENT = 'ENFORCEMENT', 'Enforcement officer'
         ATTENDANT = 'ATTENDANT', 'Parking attendant'
         OPERATOR_OWNER = 'OPERATOR_OWNER', 'Operator owner'
+        MOTORIST = 'MOTORIST', 'Motorist'
 
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.ATTENDANT)
     is_access_enabled = models.BooleanField(default=True)
@@ -53,11 +55,42 @@ class AuditLog(models.Model):
         FINE_WAIVED = 'FINE_WAIVED', 'Fine waived'
         REFUND = 'REFUND', 'Refund'
         ROLE_CHANGED = 'ROLE_CHANGED', 'Role changed'
+        FACILITY_CHANGED = 'FACILITY_CHANGED', 'Facility created or changed'
+        SESSION_STARTED = 'SESSION_STARTED', 'Parking session started'
+        SESSION_CLOSED = 'SESSION_CLOSED', 'Parking session closed'
+        CASH_PAYMENT = 'CASH_PAYMENT', 'Cash payment recorded'
+        ATTENDANT_ASSIGNED = 'ATTENDANT_ASSIGNED', 'Attendant assigned to facility'
 
     user = models.ForeignKey('interface.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='audit_events')
     action = models.CharField(max_length=30, choices=Action.choices)
+    detail = models.CharField(max_length=255, blank=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
     timestamp = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ('-timestamp',)
+
+
+class Notification(models.Model):
+    class Kind(models.TextChoices):
+        SESSION_STARTED = 'SESSION_STARTED', 'Session started'
+        PAYMENT_SUCCESS = 'PAYMENT_SUCCESS', 'Payment successful'
+        PAYMENT_FAILED = 'PAYMENT_FAILED', 'Payment failed'
+        SESSION_CLOSED = 'SESSION_CLOSED', 'Session closed'
+        CAPACITY_REACHED = 'CAPACITY_REACHED', 'Facility at capacity'
+        SYSTEM = 'SYSTEM', 'System notice'
+
+    recipient = models.ForeignKey('interface.User', on_delete=models.CASCADE, related_name='notifications')
+    kind = models.CharField(max_length=30, choices=Kind.choices, default=Kind.SYSTEM)
+    title = models.CharField(max_length=150)
+    body = models.CharField(max_length=500, blank=True)
+    data = models.JSONField(default=dict, blank=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('-created_at',)
+        indexes = [models.Index(fields=['recipient', '-created_at'])]
+
+    def __str__(self):
+        return f'{self.kind} → {self.recipient_id}'

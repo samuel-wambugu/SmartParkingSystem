@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My parking — Nyeri Parking</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content">
+        <div id="page-alert" hidden></div>
+
+        <section data-view="overview" class="stack">
+          <div id="active-wrap" aria-live="polite"></div>
+
+          <div class="card" id="start-card">
+            <div class="card-head">
+              <div>
+                <h3>Start a parking session</h3>
+                <p class="small muted">The entry time is recorded by the county server when you confirm.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="start-feedback"></div>
+              <form id="start-form" class="grid-3" style="align-items:end">
+                <div class="field">
+                  <label for="facility-select">Parking facility</label>
+                  <select class="select" id="facility-select" required></select>
+                </div>
+                <div class="field">
+                  <label for="vehicle-select">Vehicle</label>
+                  <select class="select" id="vehicle-select" required></select>
+                </div>
+                <button class="btn" id="start-button" type="submit">Start parking</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="grid-3" id="overview-cards">
+            <div class="kpi"><div class="kpi-label">Registered vehicles</div><div class="kpi-value" id="stat-vehicles">—</div><div class="kpi-note">On your account</div></div>
+            <div class="kpi"><div class="kpi-label">Sessions this month</div><div class="kpi-value" id="stat-sessions">—</div><div class="kpi-note">From your parking history</div></div>
+            <div class="kpi"><div class="kpi-label">Paid through the system</div><div class="kpi-value" id="stat-paid">—</div><div class="kpi-note">Verified transactions only</div></div>
+          </div>
+        </section>
+
+        <section data-view="vehicles" class="stack" hidden>
+          <div class="section-head">
+            <div>
+              <h2>My vehicles</h2>
+              <p>Vehicles registered to your account can be used to start sessions.</p>
+            </div>
+          </div>
+          <div id="vehicles-feedback"></div>
+          <div class="facility-grid" id="vehicles-grid"></div>
+          <div class="card" style="max-width:560px">
+            <div class="card-head"><h3>Add a vehicle</h3></div>
+            <div class="card-body">
+              <form id="vehicle-form" class="grid-2" style="align-items:end">
+                <div class="field">
+                  <label for="new-plate">Registration number</label>
+                  <input class="input" id="new-plate" placeholder="KDA 123A" autocapitalize="characters" required />
+                </div>
+                <div class="field">
+                  <label for="new-type">Vehicle type</label>
+                  <select class="select" id="new-type">
+                    <option value="CAR">Car</option>
+                    <option value="MOTORCYCLE">Motorcycle</option>
+                    <option value="TRUCK">Truck</option>
+                    <option value="BUS">Bus / matatu</option>
+                    <option value="OTHER">Other</option>
+                  </select>
+                </div>
+                <button class="btn" id="vehicle-button" type="submit" style="grid-column:1/-1">Add vehicle</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section data-view="history" class="stack" hidden>
+          <div class="section-head">
+            <div>
+              <h2>Parking history</h2>
+              <p>Every session recorded against your vehicles.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Facility</th><th>Vehicle</th><th>Entry</th><th>Exit</th><th>Duration</th><th>Status</th><th class="right">Amount</th></tr></thead>
+                <tbody id="history-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section data-view="receipts" class="stack" hidden>
+          <div class="section-head">
+            <div>
+              <h2>Receipts</h2>
+              <p>Payments recorded against your sessions, including cash collections at the gate.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Receipt</th><th>Facility</th><th>Vehicle</th><th>Method</th><th>Status</th><th>Paid</th><th class="right">Amount</th></tr></thead>
+                <tbody id="receipts-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div data-modal id="pay-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pay-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="pay-title">Pay for parking</h3>
+          <p class="small muted">An M-Pesa request is sent to your phone.</p>
+        </div>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Close">✕</button>
+      </div>
+      <form id="pay-form">
+        <div class="modal-body">
+          <div class="row-between" style="padding:12px;background:var(--surface-soft);border-radius:8px">
+            <span class="small muted">Amount due</span>
+            <strong id="pay-amount">KES 0.00</strong>
+          </div>
+          <div class="field">
+            <label for="pay-phone">M-Pesa phone number</label>
+            <input class="input" id="pay-phone" inputmode="tel" placeholder="0712345678" required />
+          </div>
+          <div id="pay-feedback"></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn secondary" type="button" data-modal-close>Cancel</button>
+          <button class="btn" id="pay-submit" type="submit">Send payment request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/motorist.js"></script>
+</body>
+</html>

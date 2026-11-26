@@ -1,30 +1,50 @@
 :root {
   color-scheme: light;
-  --color-ink: #172033;
-  --color-ink-muted: #667085;
-  --color-ink-subtle: #98a2b3;
-  --color-surface: #ffffff;
-  --color-surface-raised: #f8fafc;
-  --color-surface-soft: #f2f4f7;
-  --color-border: #e4e7ec;
-  --color-border-strong: #d0d5dd;
-  --color-primary: #176b5b;
-  --color-primary-hover: #125346;
-  --color-primary-soft: #e9f5f1;
-  --color-success: #067647;
-  --color-success-soft: #ecfdf3;
-  --color-warning: #b54708;
-  --color-warning-soft: #fffaeb;
-  --color-danger: #b42318;
-  --color-danger-soft: #fef3f2;
-  --color-focus: #84caff;
-  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-sm: 0 2px 6px rgba(16, 24, 40, 0.06);
-  --shadow-md: 0 12px 28px rgba(16, 24, 40, 0.09);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+
+  /* Brand */
+  --green-950: #06281e;
+  --green-900: #0b3d2e;
+  --green-800: #0f5132;
+  --green-700: #14654f;
+  --green-600: #0f766e;
+  --green-100: #e6f2ed;
+  --green-50: #f1f8f4;
+  --accent: #d97706;
+  --accent-soft: #fff7e6;
+
+  /* Neutrals */
+  --ink: #172033;
+  --ink-muted: #5c6675;
+  --ink-subtle: #8a94a6;
+  --surface: #ffffff;
+  --surface-raised: #fbfcfc;
+  --surface-soft: #f4f6f5;
+  --bg: #f7f9f8;
+  --border: #e3e8e5;
+  --border-strong: #cfd8d3;
+
+  /* Status */
+  --success: #067647;
+  --success-soft: #ecfdf3;
+  --warning: #b54708;
+  --warning-soft: #fffaeb;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --info: #175cd3;
+  --info-soft: #eff8ff;
+
+  /* Shape & depth */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --radius-pill: 999px;
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.08);
+  --shadow-lg: 0 24px 48px -12px rgba(11, 61, 46, 0.18);
+
+  /* Space */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -34,7 +54,12 @@
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 48px;
-  --content-width: 1240px;
-  --font-sans: "DM Sans", "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", "DM Sans", "Segoe UI", sans-serif;
+  --space-16: 64px;
+
+  /* Type */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  --content-width: 1180px;
+  --sidebar-width: 248px;
+  --topbar-height: 68px;
 }

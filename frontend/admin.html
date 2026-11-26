@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administration — Nyeri Parking</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content">
+        <div id="page-alert" hidden></div>
+
+        <section data-view="overview" class="stack" hidden>
+          <div class="kpi-grid">
+            <div class="kpi accent"><div class="kpi-label">Collected today</div><div class="kpi-value" id="rev-today">—</div><div class="kpi-note">Verified transactions</div></div>
+            <div class="kpi"><div class="kpi-label">This week</div><div class="kpi-value" id="rev-week">—</div><div class="kpi-note">Monday to today</div></div>
+            <div class="kpi"><div class="kpi-label">This month</div><div class="kpi-value" id="rev-month">—</div><div class="kpi-note">Month to date</div></div>
+            <div class="kpi"><div class="kpi-label">This year</div><div class="kpi-value" id="rev-year">—</div><div class="kpi-note">Year to date</div></div>
+          </div>
+
+          <div class="grid-3">
+            <div class="kpi"><div class="kpi-label">Vehicles parked now</div><div class="kpi-value" id="live-occupied">—</div><div class="kpi-note" id="live-capacity">—</div></div>
+            <div class="kpi"><div class="kpi-label">Occupancy</div><div class="kpi-value" id="live-rate">—</div><div class="kpi-note">Active sessions / tracked capacity</div></div>
+            <div class="kpi"><div class="kpi-label">Open items</div><div class="kpi-value" id="live-open">—</div><div class="kpi-note">Pending payments and fines</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div><h3>Revenue by facility</h3><p class="small muted">Successful payments only</p></div></div>
+              <div class="card-body"><div style="height:260px"><canvas id="chart-facility" aria-label="Revenue by facility"></canvas></div></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Revenue by payment method</h3><p class="small muted">Cash, M-Pesa and card</p></div></div>
+              <div class="card-body"><div style="height:260px"><canvas id="chart-method" aria-label="Revenue by payment method"></canvas></div></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h3>Recently started sessions</h3></div>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>Vehicle</th><th>Facility</th><th>Entry</th><th>Status</th></tr></thead>
+                  <tbody id="recent-sessions-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Latest transactions</h3></div>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>Vehicle</th><th>Method</th><th>Status</th><th class="right">Amount</th></tr></thead>
+                  <tbody id="recent-payments-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section data-view="facilities" class="stack" hidden>
+          <div class="section-head">
+            <div><h2>Parking facilities</h2><p>Government and regular parking locations registered in the county.</p></div>
+            <button class="btn" type="button" id="create-facility-btn">Register facility</button>
+          </div>
+          <div id="facilities-feedback"></div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Facility</th><th>Category</th><th>Town</th><th>Capacity</th><th>Occupancy</th><th>Rate</th><th>Status</th><th class="right">Actions</th></tr></thead>
+                <tbody id="facilities-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section data-view="sessions" class="stack" hidden>
+          <div class="section-head">
+            <div><h2>Active sessions</h2><p>Every vehicle currently parked across the county.</p></div>
+            <button class="btn small secondary" type="button" id="refresh-sessions">Refresh</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Vehicle</th><th>Facility</th><th>Entry</th><th>Status</th></tr></thead>
+                <tbody id="sessions-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section data-view="payments" class="stack" hidden>
+          <div class="section-head">
+            <div><h2>Transactions</h2><p>Payments recorded against parking sessions.</p></div>
+            <div class="row wrap">
+              <div class="search"><label class="sr-only" for="payments-search">Search transactions</label><input class="input" id="payments-search" type="search" placeholder="Search reference or vehicle" /></div>
+              <select class="select" id="payments-status" style="min-width:150px">
+                <option value="">All statuses</option>
+                <option value="SUCCESS">Successful</option>
+                <option value="PROCESSING">Processing</option>
+                <option value="PENDING">Pending</option>
+                <option value="FAILED">Failed</option>
+              </select>
+              <button class="btn secondary" type="button" id="export-csv">Export CSV</button>
+            </div>
+          </div>
+          <div id="payments-feedback"></div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Reference</th><th>Provider ref</th><th>Method</th><th>Status</th><th>Phone</th><th>Created</th><th class="right">Amount</th></tr></thead>
+                <tbody id="payments-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section data-view="accounts" class="stack" hidden>
+          <div class="section-head">
+            <div><h2>User accounts</h2><p>Staff accounts and motorist accounts. Suspending an account blocks sign-in immediately.</p></div>
+            <button class="btn" type="button" id="create-account-btn">Create staff account</button>
+          </div>
+          <div id="accounts-feedback"></div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Phone</th><th>Status</th><th class="right">Actions</th></tr></thead>
+                <tbody id="accounts-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section data-view="enforcement" class="stack" hidden>
+          <div class="section-head">
+            <div><h2>Enforcement</h2><p>Fines raised for unpaid parking and alerts sent to enforcement officers.</p></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Fines</h3></div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Fine</th><th>Vehicle</th><th>Reason</th><th>Status</th><th>Raised</th><th class="right">Amount</th><th class="right">Actions</th></tr></thead>
+                <tbody id="fines-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Authority alerts</h3></div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Alert</th><th>Message</th><th>Status</th><th>Sent</th><th class="right">Actions</th></tr></thead>
+                <tbody id="alerts-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Facility modal -->
+  <div data-modal id="facility-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="facility-title">
+    <div class="modal" style="width:min(640px,100%)">
+      <div class="modal-head">
+        <h3 id="facility-title">Register a parking facility</h3>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Close">✕</button>
+      </div>
+      <form id="facility-form">
+        <div class="modal-body">
+          <input type="hidden" id="facility-id" />
+          <div class="grid-2" style="gap:12px">
+            <div class="field"><label for="facility-name">Facility name</label><input class="input" id="facility-name" required /></div>
+            <div class="field"><label for="facility-category">Category</label>
+              <select class="select" id="facility-category"><option value="COUNTY">Government parking</option><option value="PRIVATE">Regular / private parking</option></select>
+            </div>
+            <div class="field"><label for="facility-town">Town</label><input class="input" id="facility-town" required /></div>
+            <div class="field"><label for="facility-address">Physical address</label><input class="input" id="facility-address" required /></div>
+            <div class="field"><label for="facility-lat">Latitude</label><input class="input" id="facility-lat" placeholder="-0.4200" required /></div>
+            <div class="field"><label for="facility-lng">Longitude</label><input class="input" id="facility-lng" placeholder="36.9500" required /></div>
+            <div class="field"><label for="facility-capacity">Capacity (spaces)</label><input class="input" id="facility-capacity" type="number" min="0" required /></div>
+            <div class="field"><label for="facility-rate">Hourly rate (KES)</label><input class="input" id="facility-rate" type="number" min="0" step="0.01" required /></div>
+            <div class="field"><label for="facility-opens">Opens at (optional)</label><input class="input" id="facility-opens" type="time" /></div>
+            <div class="field"><label for="facility-closes">Closes at (optional)</label><input class="input" id="facility-closes" type="time" /></div>
+            <div class="field"><label for="facility-status">Operating status</label>
+              <select class="select" id="facility-status"><option value="OPEN">Open</option><option value="CLOSED">Closed</option><option value="MAINTENANCE">Under maintenance</option></select>
+            </div>
+          </div>
+          <div id="facility-feedback"></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn secondary" type="button" data-modal-close>Cancel</button>
+          <button class="btn" id="facility-submit" type="submit">Save facility</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Staff account modal -->
+  <div data-modal id="account-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="account-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3 id="account-title">Create a staff account</h3><p class="small muted">Motorists register themselves.</p></div>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Close">✕</button>
+      </div>
+      <form id="account-form">
+        <div class="modal-body">
+          <div class="grid-2" style="gap:12px">
+            <div class="field"><label for="account-username">Username</label><input class="input" id="account-username" required /></div>
+            <div class="field"><label for="account-phone">Phone number</label><input class="input" id="account-phone" placeholder="0712345678" required /></div>
+            <div class="field"><label for="account-first">First name</label><input class="input" id="account-first" /></div>
+            <div class="field"><label for="account-last">Last name</label><input class="input" id="account-last" /></div>
+            <div class="field"><label for="account-role">Role</label>
+              <select class="select" id="account-role">
+                <option value="ATTENDANT">Parking attendant</option>
+                <option value="COUNTY_ADMIN">County administrator</option>
+                <option value="REVENUE_OFFICER">Revenue officer</option>
+                <option value="ENFORCEMENT">Enforcement officer</option>
+                <option value="OPERATOR_OWNER">Private facility owner</option>
+                <option value="ADMIN">System administrator</option>
+              </select>
+            </div>
+            <div class="field"><label for="account-password">Temporary password</label><input class="input" id="account-password" type="password" required /></div>
+          </div>
+          <div id="account-feedback"></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn secondary" type="button" data-modal-close>Cancel</button>
+          <button class="btn" id="account-submit" type="submit">Create account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Attendant assignment modal -->
+  <div data-modal id="attendants-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="attendants-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3 id="attendants-title">Facility attendants</h3><p class="small muted" id="attendants-subtitle"></p></div>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="attendants-list"></div>
+        <form id="attendant-form" class="row" style="align-items:flex-end">
+          <div class="field grow"><label for="attendant-username">Attendant username</label><input class="input" id="attendant-username" required /></div>
+          <button class="btn" id="attendant-submit" type="submit">Assign</button>
+        </form>
+        <div id="attendants-feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/chart.umd.js"></script>
+  <script type="module" src="js/pages/admin.js"></script>
+</body>
+</html>

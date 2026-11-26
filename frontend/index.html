@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nyeri Parking — Find and pay for parking</title>
+  <meta name="description" content="Find registered parking in Nyeri County, check live availability, start a parking session and pay." />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">NP</span>
+        <span>Nyeri Parking<small>County revenue management</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="#facilities">Find parking</a>
+        <a href="#how">How it works</a>
+        <a href="login.html">Sign in</a>
+        <a class="btn small" href="register.html">Create account</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Nyeri County · Smart parking</span>
+          <h1>Park once.<br /><em>Move freely.</em></h1>
+          <p class="lede">Find registered county and private parking, see real availability before you drive in, and settle your parking by phone in a few taps.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#facilities">Find parking near you</a>
+            <a class="btn secondary" href="register.html">Register your vehicle</a>
+          </div>
+          <div class="hero-points" aria-label="Live network figures">
+            <div><div class="value" id="stat-facilities">—</div><div class="label">Registered facilities</div></div>
+            <div><div class="value" id="stat-available">—</div><div class="label">Spaces available now</div></div>
+            <div><div class="value" id="stat-capacity">—</div><div class="label">Total tracked spaces</div></div>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-labelledby="live-title">
+          <div class="panel-head row-between">
+            <div>
+              <strong id="live-title">Live availability</strong>
+              <div class="tiny muted">Reported by the parking service</div>
+            </div>
+            <span class="badge green" id="live-badge">Connecting…</span>
+          </div>
+          <div class="panel-body stack-sm" id="live-list">
+            <div class="skeleton block"></div>
+            <div class="skeleton block"></div>
+            <div class="skeleton block"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="page-section" id="facilities">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Registered parking</span>
+            <h2>Where you can park</h2>
+            <p>Every facility below is registered with the county. Availability comes from active parking sessions.</p>
+          </div>
+          <div class="row wrap">
+            <div class="search">
+              <label class="sr-only" for="facility-search">Search parking</label>
+              <input class="input" id="facility-search" type="search" placeholder="Search by name, town or street" autocomplete="off" />
+            </div>
+            <label class="sr-only" for="category-filter">Category</label>
+            <select class="select" id="category-filter" style="min-width:170px">
+              <option value="">All categories</option>
+              <option value="COUNTY">Government parking</option>
+              <option value="PRIVATE">Regular parking</option>
+            </select>
+            <label class="row small" style="gap:8px;cursor:pointer">
+              <input type="checkbox" id="available-only" /> Available only
+            </label>
+          </div>
+        </div>
+
+        <div id="facility-feedback"></div>
+        <div class="facility-grid" id="facility-grid" aria-live="polite"></div>
+
+        <div class="card" style="margin-top:24px">
+          <div class="card-head">
+            <div>
+              <h3>Parking map</h3>
+              <p class="small muted">Registered locations in Nyeri County. Select a pin for details.</p>
+            </div>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div class="map large" id="facility-map" role="application" aria-label="Map of registered parking facilities"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section" id="how" style="background:var(--surface);border-top:1px solid var(--border)">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">How it works</span>
+            <h2>Four steps from arrival to receipt</h2>
+          </div>
+        </div>
+        <div class="grid-4">
+          <article class="card"><div class="card-body stack-sm">
+            <span class="badge green">1</span>
+            <h4>Create an account</h4>
+            <p class="small muted">Register once with your phone number and add the vehicles you drive.</p>
+          </div></article>
+          <article class="card"><div class="card-body stack-sm">
+            <span class="badge green">2</span>
+            <h4>Choose a facility</h4>
+            <p class="small muted">Pick a registered location and start a session when you arrive.</p>
+          </div></article>
+          <article class="card"><div class="card-body stack-sm">
+            <span class="badge green">3</span>
+            <h4>Track your time</h4>
+            <p class="small muted">See elapsed time and the charge due, calculated by the county system.</p>
+          </div></article>
+          <article class="card"><div class="card-body stack-sm">
+            <span class="badge green">4</span>
+            <h4>Pay and exit</h4>
+            <p class="small muted">Settle by M-Pesa or with the attendant and keep the receipt.</p>
+          </div></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top:1px solid var(--border);background:var(--surface);padding:28px 0">
+    <div class="container row-between wrap">
+      <div class="small muted">Nyeri County Government · Smart Parking and Revenue Management System</div>
+      <div class="row small"><a href="login.html">Staff sign in</a><span class="subtle">·</span><a href="register.html">Motorist registration</a></div>
+    </div>
+  </footer>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/pages/home.js"></script>
+</body>
+</html>

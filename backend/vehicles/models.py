@@ -10,8 +10,13 @@ def generate_access_token():
 
 class ParkingLocation(models.Model):
     OWNER_CHOICES = [
-        ('PRIVATE', 'Private'),
-        ('COUNTY', 'County government'),
+        ('PRIVATE', 'Regular / private parking'),
+        ('COUNTY', 'Government parking'),
+    ]
+    STATUS_CHOICES = [
+        ('OPEN', 'Open'),
+        ('CLOSED', 'Closed'),
+        ('MAINTENANCE', 'Under maintenance'),
     ]
 
     name = models.CharField(max_length=150)
@@ -22,20 +27,76 @@ class ParkingLocation(models.Model):
     longitude = models.DecimalField(max_digits=9, decimal_places=6)
     directions_url = models.URLField(blank=True)
     hourly_rate = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    capacity = models.PositiveIntegerField(null=True, blank=True, help_text='Spaces available for parking. When empty, tracked parking slots are counted instead.')
+    opens_at = models.TimeField(null=True, blank=True)
+    closes_at = models.TimeField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='OPEN')
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='parking_zones')
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ('name',)
+        indexes = [models.Index(fields=['town', 'owner_type'])]
+
     def __str__(self):
         return self.name
 
+    @property
+    def effective_capacity(self):
+        if self.capacity is not None:
+            return self.capacity
+        return self.slots.exclude(status='OUT_OF_SERVICE').count()
+
+    @property
+    def category_label(self):
+        return 'Government' if self.owner_type == 'COUNTY' else 'Regular'
+
+    def is_open_now(self, at=None):
+        from django.utils import timezone as tz
+        if not self.is_active or self.status != 'OPEN':
+            return False
+        if not self.opens_at or not self.closes_at:
+            return True
+        current = tz.localtime(at or tz.now()).time()
+        if self.opens_at <= self.closes_at:
+            return self.opens_at <= current <= self.closes_at
+        return current >= self.opens_at or current <= self.closes_at
+
+
+class AttendantAssignment(models.Model):
+    attendant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='facility_assignments')
+    location = models.ForeignKey(ParkingLocation, on_delete=models.CASCADE, related_name='attendant_assignments')
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('attendant', 'location')
+        ordering = ('location__name',)
+
+    def __str__(self):
+        return f'{self.attendant_id} @ {self.location_id}'
+
 
 class Vehicle(models.Model):
+    TYPE_CHOICES = [
+        ('CAR', 'Car'),
+        ('MOTORCYCLE', 'Motorcycle'),
+        ('TRUCK', 'Truck'),
+        ('BUS', 'Bus / matatu'),
+        ('OTHER', 'Other'),
+    ]
+
     plate_number = models.CharField(max_length=12, unique=True)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='vehicles')
+    vehicle_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default='CAR')
     owner_name = models.CharField(max_length=100, blank=True, null=True)
     owner_phone = models.CharField(max_length=15, blank=True, null=True)
     is_inside_yard = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('plate_number',)
 
     def __str__(self):
         return self.plate_number
@@ -67,10 +128,15 @@ class ParkingSession(models.Model):
         ('ENFORCEMENT_ALERTED', 'Enforcement alerted'),
     ]
 
+    ACTIVE_STATUSES = ('ACTIVE', 'PENDING_PAYMENT', 'ENFORCEMENT_ALERTED')
+
     session_id = models.CharField(unique=True, max_length=12, primary_key=True)
     vehicle = models.ForeignKey(Vehicle, on_delete=models.PROTECT, related_name='sessions', null=True, blank=True)
     plate_number = models.CharField(max_length=12)
-    parking_slot = models.ForeignKey(ParkingSlot, on_delete=models.PROTECT, related_name='sessions')
+    parking_slot = models.ForeignKey(ParkingSlot, on_delete=models.PROTECT, related_name='sessions', null=True, blank=True)
+    location = models.ForeignKey(ParkingLocation, on_delete=models.PROTECT, related_name='sessions', null=True, blank=True)
+    started_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='parking_sessions')
+    rate_snapshot = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     entry_time = models.DateTimeField(auto_now_add=True)
     exit_time = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='ACTIVE')
@@ -79,8 +145,32 @@ class ParkingSession(models.Model):
     exit_cleared = models.BooleanField(default=False)
     clearance_at = models.DateTimeField(null=True, blank=True)
 
+    class Meta:
+        ordering = ('-entry_time',)
+        indexes = [
+            models.Index(fields=['status', '-entry_time']),
+            models.Index(fields=['plate_number', 'status']),
+            models.Index(fields=['location', 'status']),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=['plate_number'],
+                condition=models.Q(status__in=['ACTIVE', 'PENDING_PAYMENT', 'ENFORCEMENT_ALERTED']),
+                name='one_active_session_per_plate',
+            ),
+            models.UniqueConstraint(
+                fields=['parking_slot'],
+                condition=models.Q(status__in=['ACTIVE', 'PENDING_PAYMENT', 'ENFORCEMENT_ALERTED']) & models.Q(parking_slot__isnull=False),
+                name='one_active_session_per_slot',
+            ),
+        ]
+
     def __str__(self):
         return self.session_id
+
+    @property
+    def facility(self):
+        return self.location or (self.parking_slot.location if self.parking_slot else None)
 
 
 class ParkingTariff(models.Model):

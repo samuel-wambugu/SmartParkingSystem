@@ -5,6 +5,7 @@ class PaymentTransaction(models.Model):
     PROVIDER_CHOICES = [
         ('MPESA', 'M-Pesa'),
         ('CARD', 'Card'),
+        ('CASH', 'Cash (recorded by attendant)'),
     ]
 
     STATUS_CHOICES = [

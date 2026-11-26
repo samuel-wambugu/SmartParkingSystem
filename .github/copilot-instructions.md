@@ -4,9 +4,11 @@ SimpleJWT auth, Celery. Frontend: separate frontend/ folder, vanilla HTML/CSS/JS
 (ES modules) plus pinned Chart.js and Leaflet. No frameworks, no build step.
 
 ## Roles
-ADMIN, REVENUE_OFFICER, ENFORCEMENT, ATTENDANT, OPERATOR_OWNER. Motorists have no
-account. Never invent other roles. Permissions are enforced in the backend from
-the database role, never from token claims or the frontend.
+ADMIN, COUNTY_ADMIN, REVENUE_OFFICER, ENFORCEMENT, ATTENDANT, OPERATOR_OWNER,
+MOTORIST. Motorists self-register and are always created with the MOTORIST role;
+never allow a self-registered account to choose a staff role. Permissions are
+enforced in the backend from the database role, never from token claims or the
+frontend.
 
 ## API contract
 - docs/openapi.yml is the source of truth. Never invent endpoints or field names.

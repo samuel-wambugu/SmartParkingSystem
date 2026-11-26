@@ -1,147 +1,159 @@
-# Smart Parking System
+# Smart Parking and Revenue Management System — Nyeri County
 
-The repository is split into three clear areas now:
+Django + DRF backend and a dependency-free HTML/CSS/JS frontend for county and
+private parking: facility register, live occupancy, parking sessions, server-side
+tariff calculation, verified payments, attendants, enforcement and revenue
+reporting.
 
-- `backend/` contains the Django application, database, and server configuration.
-- `frontend/common/` contains the shared stylesheet and the role guide.
-- `frontend/Admin/`, `frontend/Attedant/`, and `frontend/Client/` contain the role-specific pages.
+## What is in this repository
 
-The frontend is intentionally not connected to the backend. It is a readable UI scaffold you can open directly in a browser.
+```
+backend/
+  SmartParkingSystem/   settings, URLs, CORS, JWT helpers
+  interface/            User, UserProfile, AuditLog, Notification, auth, accounts, reports
+  vehicles/             facilities, slots, vehicles, sessions, tariffs, fines, services, pricing
+  payments/             PaymentTransaction, provider client, verification, cash recording
+  vision/               camera detection ingestion (device API key)
+frontend/
+  index.html            public facility discovery + OpenStreetMap
+  login.html register.html
+  motorist.html         vehicles, live session, payment, history, receipts
+  attendant.html        assigned facilities, live sessions, cash, collections
+  admin.html            revenue, facilities, sessions, transactions, accounts, enforcement
+  css/ js/ vendor/      design system, ES modules, pinned Chart.js + Leaflet
+```
 
-## Backend
+## Running it locally
 
-The backend remains the API-driven Django project for parking operations, user accounts, payments, and enforcement workflows.
+```bash
+# backend (port 8000)
+cd backend
+../.venv/bin/python manage.py migrate
+../.venv/bin/python manage.py runserver 127.0.0.1:8000
 
-### What It Does
+# frontend (port 8001) — separate terminal
+cd frontend
+python3 -m http.server 8001 --bind 127.0.0.1
+```
 
-- Registers vehicles and tracks whether they are inside the yard.
-- Starts and ends parking sessions against available parking slots.
-- Calculates parking charges using an active tariff, grace periods, and optional peak/event multipliers.
-- Creates payment transactions and updates them when payment providers send notifications.
-- Escalates unpaid or failed payments into enforcement fines and authority alerts.
-- Supports user authentication and role-based account access for drivers, attendants, and admins.
-- Provides admin reports for revenue, occupancy, alerts, unpaid fines, and payment history.
+Open `http://localhost:8001`. The API origin defaults to `http://127.0.0.1:8000`;
+override it with `window.APP_CONFIG.API_BASE_URL` or the `smartparking_api_base`
+local-storage key. `SP_FRONTEND_ORIGIN` must match the frontend origin for CORS.
 
-### Backend Run
+There is no build step and no npm dependency.
+
+## Roles
+
+| Role | Workspace | Scope |
+|---|---|---|
+| `MOTORIST` | `motorist.html` | Own vehicles, sessions, payments, receipts |
+| `ATTENDANT` | `attendant.html` | Only facilities assigned to them |
+| `ADMIN` | `admin.html` | Everything, including staff accounts |
+| `COUNTY_ADMIN` | `admin.html` | County-wide operations and revenue, no account administration |
+| `REVENUE_OFFICER` | `admin.html` | Revenue overview and transactions |
+| `OPERATOR_OWNER` | `admin.html` | Own facilities, their sessions and payments |
+| `ENFORCEMENT` | `admin.html` | Fines and authority alerts |
+
+Motorists self-register at `/api/v1/auth/register/`; the endpoint always creates a
+`MOTORIST` and ignores any role sent by the client. Staff accounts are created by
+an `ADMIN` through `/api/accounts/upsert/`.
+
+## API
+
+### Public
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/auth/token/` | Sign in (JWT access + refresh) |
+| POST | `/api/v1/auth/token/refresh/` | Rotate refresh token |
+| POST | `/api/v1/auth/register/` | Motorist registration |
+| GET | `/api/v1/facilities/` | List facilities with live availability (`q`, `town`, `category`, `available_only`) |
+| GET | `/api/v1/facilities/<id>/` | Facility detail |
+| GET | `/api/v1/facilities/<id>/availability/` | Capacity, occupied, available, open state |
+| GET | `/api/v1/payments/<txid>/status/` | Public payment status by unguessable transaction id |
+
+### Motorist (JWT, `MOTORIST`)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET/POST | `/api/v1/me/vehicles/` | List / add own vehicles |
+| DELETE | `/api/v1/me/vehicles/<plate>/` | Remove a vehicle (refused while parked) |
+| GET | `/api/v1/me/sessions/` | Own session history (`status=active|history`) |
+| GET | `/api/v1/me/payments/` | Own receipts |
+| POST | `/api/v1/sessions/start/` | Start a session (`facility_id`, `plate_number`) |
+| GET | `/api/v1/sessions/<id>/` | Read own session |
+| GET | `/api/v1/sessions/<id>/quote/` | Server-computed charge breakdown |
+| POST | `/api/v1/sessions/<id>/exit/` | End own session (402 while money is due) |
+
+### Attendant (JWT, `ATTENDANT`; admins county-wide)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/attendant/facilities/` | Assigned facilities |
+| GET | `/api/v1/attendant/sessions/` | Live sessions in scope |
+| POST | `/api/v1/attendant/sessions/<id>/cash/` | Record the server-calculated cash amount |
+| POST | `/api/v1/sessions/<id>/exit/` | Confirm exit (402 while money is due) |
+| GET | `/api/v1/attendant/collections/` | Today's cash collections in scope |
+
+### Administration
+
+| Method | Path | Permission |
+|---|---|---|
+| GET | `/api/v1/admin/overview/` | ADMIN, COUNTY_ADMIN, REVENUE_OFFICER |
+| GET | `/api/v1/facilities/manage/` | ADMIN, COUNTY_ADMIN, OPERATOR_OWNER |
+| POST | `/api/v1/facilities/create/` | ADMIN, COUNTY_ADMIN, OPERATOR_OWNER |
+| PATCH | `/api/v1/facilities/<id>/update/` | ADMIN, COUNTY_ADMIN, owning OPERATOR_OWNER |
+| POST/DELETE | `/api/v1/facilities/<id>/attendants/` | ADMIN |
+| GET | `/api/accounts/` | ADMIN |
+| POST | `/api/accounts/upsert/` | ADMIN |
+| GET | `/api/payments/` | ADMIN, COUNTY_ADMIN, REVENUE_OFFICER, OPERATOR_OWNER |
+| GET | `/api/parking/active/` | ADMIN, COUNTY_ADMIN, ATTENDANT, owning OPERATOR_OWNER |
+| GET | `/api/enforcement/fines/`, `/api/enforcement/alerts/` | ADMIN, COUNTY_ADMIN, ENFORCEMENT |
+| GET | `/api/v1/notifications/` | Any authenticated user (own inbox) |
+
+Legacy endpoints (`/api/parking/start/`, `/api/parking/end/`, `/api/vehicles/register/`,
+`/api/reports/*`, `/api/payments/initiate/`, `/api/payments/notify/`) remain for the
+vision device path and existing integrations.
+
+## Money and integrity rules
+
+- Amounts are `Decimal` and always computed on the server; a client-supplied amount
+  is ignored. `quote` returns rate, hours, multiplier and total.
+- Session start is atomic: the facility row is locked, capacity is derived from
+  active sessions, and partial unique constraints guarantee one active session per
+  plate and per parking slot.
+- Payment callbacks require an HMAC signature over the raw body
+  (`X-MPESA-SIGNATURE`, secret `SP_MPESA_CALLBACK_SECRET`) or a staff JWT. Repeated
+  callbacks are idempotent; a terminal transaction cannot be re-finalised.
+- Cash is recorded by an attendant with the server-calculated amount and audited;
+  financial records are never deleted.
+- Revenue dashboards only count `SUCCESS` transactions.
+
+## Environment
+
+Copy `.env.example` to `.env` at the repository root (or `backend/.env`). Production
+requires `SP_SECRET_KEY`, `SP_JWT_SIGNING_KEY`, `SP_ALLOWED_HOSTS`,
+`SP_FRONTEND_ORIGIN` and `SP_MPESA_CALLBACK_SECRET`.
+
+## Tests
 
 ```bash
 cd backend
-source ../.venv/bin/activate
-python manage.py migrate
-python manage.py runserver 0.0.0.0:8000
+../.venv/bin/python manage.py check
+../.venv/bin/python manage.py test
 ```
 
-### Backend Testing
+The suite covers authentication and lockout, RBAC for every role, capacity races,
+duplicate sessions, motorist isolation, attendant facility scoping, cash payment
+idempotency, exit refusal while unpaid, verified-revenue reporting, facility CRUD and
+signed payment callbacks.
 
-```bash
-cd backend
-Protected endpoints expect `X-API-KEY`.
+## Clearly not implemented yet
 
-Set a custom key with:
- - `GET /api/parking/locations/` (public discovery; filter with `town`, `latitude`, `longitude`, and `radius_km`)
- - `GET /api/parking/sessions/<session_id>/?access_token=...` (anonymous driver's live timer and amount estimate)
-
-### API Endpoints
-
-- `POST /api/auth/login/`
-- `POST /api/auth/logout/`
-- `GET /api/auth/me/`
-- `GET /api/accounts/`
-- `POST /api/accounts/upsert/`
-- `GET /api/accounts/<username>/`
-
-Parking and vehicles:
-
-- `GET /api/vehicles/`
-- `POST /api/vehicles/register/`
-- `POST /api/parking/start/`
-- `POST /api/parking/end/`
-- `GET /api/parking/active/`
-- `GET /api/parking/availability/`
-
-Computer vision integration:
-
-- `POST /api/vision/detections/`
-- `GET /api/vision/status/`
-
-The vision endpoint accepts a detector result such as:
-
-```json
-{
-	"camera_id": "gate-a",
-	"frame_id": "frame-1001",
-	"detections": [
-		{
-			"slot_id": "SLOT_TEST",
-			"plate_number": "KCA 123A",
-			"object_type": "vehicle",
-			"occupied": true,
-			"confidence": 0.97
-		}
-	]
-}
-```
-
-Send it with `X-API-KEY`. The backend stores each observation, updates a matching
-parking slot, and updates the recognized vehicle's `is_inside_yard` flag. With a
-plate, slot, and occupancy value, it also reconciles the driver's parking
-session. Configure confidence thresholds in the detector before sending results.
-```bash
-export SP_VISION_STREAM_URL='rtsp://camera-host/stream'
-export SP_VISION_MODEL_URL='http://model-host:9000/detect'
-python vision/stream_worker.py
-```
-
- - `GET /api/reports/summary/?period=day|month|year|all`
-
-- `GET /api/enforcement/fines/`
-- `GET /api/enforcement/alerts/`
-- `PATCH /api/enforcement/alerts/<alert_id>/acknowledge/`
-- `PATCH /api/enforcement/alerts/<alert_id>/resend/`
-
-Payments:
-- `POST /api/payments/notify/`
-- `GET /api/payments/`
-- `GET /api/payments/<txid>/`
-- `GET /api/reports/summary/`
-- `GET /api/reports/payments/`
-- `GET /api/reports/alerts/`
-- `GET /api/reports/occupancy/`
-- `GET /api/reports/fines/unpaid/`
-
-## Frontend
-
-The frontend is organized by role. Start with `frontend/common/index.html` to see the shared guide and the role map, then open the role folder that matches the experience you want to review.
-
-Shared assets:
-
-When a detection contains a plate, slot, and `occupied: true`, the system records
-an entry session automatically. A later detection for that plate and slot with
-`occupied: false` closes the session. If there is no recorded payment, the system
-creates an enforcement fine and authority alert. This gives the authority app a
-record of entries, unpaid exits, active vehicles, and collected payments.
-
-For a new parking site, create a `ParkingLocation` in Django admin with its
-ownership (`PRIVATE` or `COUNTY`), town, coordinates, address, directions URL,
-hourly rate, and slots. The public location endpoint then returns the price,
-empty-slot count, and map link without requiring a driver account.
-
-- `frontend/common/index.html`
-- `frontend/common/assets/css/styles.css`
-
-Role folders:
-
-- `frontend/Admin/`
-- `frontend/Attedant/`
-- `frontend/Client/`
-
-The admin area focuses on accounts, role changes, reports, and alerts. The attendant area focuses on vehicle intake, parking sessions, slot control, and enforcement. The driver area focuses on self-service access, personal vehicles, and payments.
-
-## Docker
-
-Build the backend image locally with:
-
-```bash
-cd backend
-docker build -t smartparking:latest .
-```
+- **Real M-Pesa Daraja flow.** `payments/providers.py` posts to a configured provider
+  URL and marks requests `PROCESSING`; the browser polls status. Without a real
+  provider and `SP_MPESA_CALLBACK_SECRET`, a payment stays unverified — this is
+  deliberate, and the UI says so. Cash recording is fully implemented.
+- **SMS/email delivery.** Only in-app notifications exist.
+- **Reservations, per-facility QR codes, PDF export, ANPR.** Not built; the vision
+  app ingests detections from an external camera service and is not ANPR.

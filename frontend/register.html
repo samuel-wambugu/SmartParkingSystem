@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create a motorist account — Nyeri Parking</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-aside">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">NP</span>
+        <span>Nyeri Parking<small>County revenue management</small></span>
+      </a>
+      <div>
+        <h1>Register once, then park across the county.</h1>
+        <p>Your account holds your vehicles, parking sessions and receipts. Attendants can find your session from your number plate.</p>
+        <ul class="aside-list" style="list-style:none;padding:0;margin-top:28px">
+          <li><span>✓</span> Add more than one vehicle</li>
+          <li><span>✓</span> See live availability before you drive</li>
+          <li><span>✓</span> Pay and keep a digital receipt</li>
+        </ul>
+      </div>
+      <p class="small" style="color:rgba(255,255,255,.55)">Nyeri County Government · Smart Parking System</p>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <h2>Create a motorist account</h2>
+        <p class="sub">Motorist accounts only. Staff accounts are created by the county administrator.</p>
+        <div id="form-alert" hidden></div>
+        <form id="register-form" novalidate>
+          <div class="grid-2" style="gap:12px">
+            <div class="field">
+              <label for="first_name">First name</label>
+              <input class="input" id="first_name" name="first_name" autocomplete="given-name" />
+            </div>
+            <div class="field">
+              <label for="last_name">Last name</label>
+              <input class="input" id="last_name" name="last_name" autocomplete="family-name" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="username">Username</label>
+            <input class="input" id="username" name="username" autocomplete="username" required />
+            <span class="hint">Letters, numbers or . _ - and at least 3 characters.</span>
+          </div>
+          <div class="field">
+            <label for="phone_number">Phone number</label>
+            <input class="input" id="phone_number" name="phone_number" inputmode="tel" placeholder="0712345678" required />
+            <span class="hint">Used for your M-Pesa payments and account recovery.</span>
+          </div>
+          <div class="field">
+            <label for="plate_number">Main vehicle registration (optional)</label>
+            <input class="input" id="plate_number" name="plate_number" placeholder="KDA 123A" autocapitalize="characters" />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="new-password" required />
+            <span class="hint">At least 12 characters, not entirely numeric.</span>
+          </div>
+          <button class="btn block" id="register-button" type="submit">Create account</button>
+        </form>
+        <p class="auth-foot">Already registered? <a href="login.html">Sign in</a></p>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="js/pages/register.js"></script>
+</body>
+</html>

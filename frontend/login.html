@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — Nyeri Parking</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-aside">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">NP</span>
+        <span>Nyeri Parking<small>County revenue management</small></span>
+      </a>
+      <div>
+        <h1>One account for parking, payments and receipts.</h1>
+        <p>Motorists, attendants and county administrators each see the workspace that belongs to their role.</p>
+        <ul class="aside-list" style="list-style:none;padding:0;margin-top:28px">
+          <li><span>✓</span> Motorists manage their own vehicles and sessions</li>
+          <li><span>✓</span> Attendants see only their assigned facilities</li>
+          <li><span>✓</span> Administrators get verified revenue and audit trails</li>
+        </ul>
+      </div>
+      <p class="small" style="color:rgba(255,255,255,.55)">Nyeri County Government · Smart Parking System</p>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <h2>Sign in</h2>
+        <p class="sub">Use the account issued to you by the county or the one you registered.</p>
+        <div id="form-alert" hidden></div>
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="username">Username</label>
+            <input class="input" id="username" name="username" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required />
+          </div>
+          <details>
+            <summary class="small muted" style="cursor:pointer">Administrator two-factor code</summary>
+            <div class="field" style="margin-top:8px">
+              <label for="otp">Authenticator code</label>
+              <input class="input" id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" />
+              <span class="hint">Only required when two-factor authentication is enabled for the account.</span>
+            </div>
+          </details>
+          <button class="btn block" id="login-button" type="submit">Sign in</button>
+        </form>
+        <p class="auth-foot">New motorist? <a href="register.html">Create an account</a></p>
+        <p class="auth-foot"><a href="index.html">← Back to parking search</a></p>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="js/pages/login.js"></script>
+</body>
+</html>

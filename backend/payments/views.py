@@ -194,7 +194,7 @@ def public_payment_status(request, txid):
 
 @require_http_methods(['GET'])
 @permission_classes([IsAdminOrOwner])
-@require_roles('ADMIN', 'OPERATOR_OWNER')
+@require_roles('ADMIN', 'COUNTY_ADMIN', 'OPERATOR_OWNER')
 def get_transaction(request, txid):
 	try:
 		tx = PaymentTransaction.objects.get(transaction_id=txid)
@@ -215,7 +215,7 @@ def get_transaction(request, txid):
 
 @require_http_methods(['GET'])
 @permission_classes([IsAdminOrRevenueOfficer, IsAdminOrOwner])
-@require_roles('ADMIN', 'REVENUE_OFFICER', 'OPERATOR_OWNER')
+@require_roles('ADMIN', 'COUNTY_ADMIN', 'REVENUE_OFFICER', 'OPERATOR_OWNER')
 def list_transactions(request):
 	qs = owner_queryset(PaymentTransaction.objects.all(), request.user).values('transaction_id', 'provider', 'provider_reference', 'amount', 'phone_number', 'status', 'created_at')
 	return JsonResponse(list(qs), safe=False)

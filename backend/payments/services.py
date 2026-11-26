@@ -15,21 +15,72 @@ TERMINAL_STATUSES = {'SUCCESS', 'FAILED', 'CANCELED'}
 
 
 def compute_amount_due(parking_session, until=None):
-	"""Server-side amount owed for a session, never taken from the client."""
+	"""Server-side amount owed for a session, never taken from the client.
+
+	The rate snapshotted when the session started wins, then the facility rate,
+	then the globally active tariff. Grace/peak/event rules come from the tariff.
+	"""
 	from vehicles.models import ParkingTariff
 	from vehicles.pricing import calculate_charge
 
 	exit_time = parking_session.exit_time or until or timezone.now()
 	tariff = ParkingTariff.objects.filter(active=True).first()
-	if tariff:
-		_, _, amount, _ = calculate_charge(parking_session.entry_time, exit_time, tariff)
-		return amount
-	location = getattr(parking_session.parking_slot, 'location', None)
-	if location and location.hourly_rate is not None:
-		minutes = max(0, int((exit_time - parking_session.entry_time).total_seconds() / 60))
-		hours_charged = math.ceil(minutes / 60) if minutes else 0
-		return (location.hourly_rate * Decimal(hours_charged)).quantize(Decimal('0.01'))
-	return Decimal('0.00')
+	location = parking_session.facility
+	rate = parking_session.rate_snapshot
+	if rate is None and location is not None:
+		rate = location.hourly_rate
+	_, _, amount, _ = calculate_charge(parking_session.entry_time, exit_time, tariff=tariff, rate=rate)
+	return amount
+
+
+def amount_breakdown(parking_session, until=None):
+	"""Quote a session: rate, hours, multiplier and total, all server-side."""
+	from vehicles.models import ParkingTariff
+	from vehicles.pricing import calculate_charge
+
+	until = until or timezone.now()
+	location = parking_session.facility
+	tariff = ParkingTariff.objects.filter(active=True).first()
+	rate = parking_session.rate_snapshot
+	if rate is None and location is not None:
+		rate = location.hourly_rate
+	minutes, hours_charged, amount, multiplier = calculate_charge(
+		parking_session.entry_time, until, tariff=tariff, rate=rate,
+	)
+	return {
+		'minutes': minutes,
+		'hours_charged': hours_charged,
+		'hourly_rate': str(rate if rate is not None else Decimal('0.00')),
+		'multiplier': str(multiplier),
+		'amount_due': str(amount),
+	}
+
+
+def record_cash_payment(parking_session, amount, actor, note=''):
+	"""Record a cash collection by an authorized attendant, exactly once."""
+	if parking_session.status in {'PAID', 'COMPLETED'} or parking_session.exit_cleared:
+		raise ValueError('parking session is already settled')
+	if amount is None or Decimal(str(amount)) <= 0:
+		raise ValueError('cash amount must be greater than zero')
+	checkout_request_id = _build_checkout_request_id()
+	return PaymentTransaction.objects.create(
+		transaction_id=uuid.uuid4().hex[:20],
+		parking_session=parking_session,
+		provider='CASH',
+		provider_reference=f'CASH-{uuid.uuid4().hex[:10].upper()}',
+		amount=Decimal(str(amount)).quantize(Decimal('0.01')),
+		phone_number=(parking_session.vehicle.owner_phone if parking_session.vehicle and parking_session.vehicle.owner_phone else ''),
+		checkout_request_id=checkout_request_id,
+		status='SUCCESS',
+		request_payload={
+			'provider': 'CASH',
+			'parking_session': parking_session.session_id,
+			'recorded_by': actor.username if actor else None,
+			'note': note,
+		},
+		initiated_at=timezone.now(),
+		completed_at=timezone.now(),
+	)
 
 
 def initiate_payment(parking_session, amount, phone_number,provider='MPESA'):

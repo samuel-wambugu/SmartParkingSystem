@@ -19,14 +19,14 @@ class InterfaceAPITest(TestCase):
 	def auth_headers(self):
 		return {'HTTP_AUTHORIZATION': f"Bearer {issue_token_pair(self.admin_user)['access']}"}
 
-	def test_driver_cannot_self_register(self):
+	def test_motorist_self_registration_cannot_assign_a_staff_role(self):
 		res = self.client.post(
-			'/api/auth/register/',
-			data='{"username":"alice","password":"secret123","phone_number":"+254700000001"}',
+			'/api/v1/auth/register/',
+			data='{"username":"alice","password":"A-longer-secure-password-123!","phone_number":"0712345678","role":"ADMIN"}',
 			content_type='application/json',
 		)
-		self.assertEqual(res.status_code, 404)
-		self.assertFalse(User.objects.filter(username='alice').exists())
+		self.assertEqual(res.status_code, 201)
+		self.assertEqual(User.objects.get(username='alice').role, 'MOTORIST')
 
 	def test_login_and_me(self):
 		user = User.objects.create_user(username='alice', password='secret123')

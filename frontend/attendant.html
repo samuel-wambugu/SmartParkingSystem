@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendant console — Nyeri Parking</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content">
+        <div id="page-alert" hidden></div>
+
+        <section data-view="sessions" class="stack">
+          <div class="kpi-grid">
+            <div class="kpi accent"><div class="kpi-label">Vehicles parked now</div><div class="kpi-value" id="stat-active">—</div><div class="kpi-note">Across your assigned facilities</div></div>
+            <div class="kpi"><div class="kpi-label">Cash collected today</div><div class="kpi-value" id="stat-cash">—</div><div class="kpi-note">Recorded by you and colleagues</div></div>
+            <div class="kpi"><div class="kpi-label">Assigned facilities</div><div class="kpi-value" id="stat-facilities">—</div><div class="kpi-note">Your operating area</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Vehicles currently parked</h3>
+                <p class="small muted">Live sessions in the facilities assigned to you. Charges are calculated by the county system.</p>
+              </div>
+              <button class="btn small secondary" type="button" id="refresh-sessions">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Vehicle</th><th>Facility</th><th>Entry</th><th>Elapsed</th><th>Rate</th><th>Due</th><th>Status</th><th class="right">Actions</th></tr></thead>
+                <tbody id="sessions-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section data-view="facilities" class="stack" hidden>
+          <div class="section-head">
+            <div><h2>My facilities</h2><p>Occupancy is derived from active sessions, not a manual count.</p></div>
+          </div>
+          <div class="facility-grid" id="facility-grid"></div>
+        </section>
+
+        <section data-view="collections" class="stack" hidden>
+          <div class="section-head">
+            <div><h2>Today's collections</h2><p>Cash you and your colleagues recorded at the gate.</p></div>
+            <div class="strong" id="collections-total">—</div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Receipt</th><th>Vehicle</th><th>Facility</th><th>Time</th><th class="right">Amount</th></tr></thead>
+                <tbody id="collections-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div data-modal id="cash-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cash-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="cash-title">Record cash payment</h3>
+          <p class="small muted" id="cash-subtitle">Confirm the amount received.</p>
+        </div>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Close">✕</button>
+      </div>
+      <form id="cash-form">
+        <div class="modal-body">
+          <div class="row-between" style="padding:12px;background:var(--surface-soft);border-radius:8px">
+            <span class="small muted">Amount to record</span>
+            <strong id="cash-amount">KES 0.00</strong>
+          </div>
+          <p class="small muted">The amount is calculated by the server and cannot be edited here. The vehicle is released only after the payment is recorded.</p>
+          <div class="field">
+            <label for="cash-note">Note (optional)</label>
+            <input class="input" id="cash-note" maxlength="200" placeholder="e.g. received by cash at gate" />
+          </div>
+          <div id="cash-feedback"></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn secondary" type="button" data-modal-close>Cancel</button>
+          <button class="btn" id="cash-submit" type="submit">Record payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/attendant.js"></script>
+</body>
+</html>

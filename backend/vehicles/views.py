@@ -374,7 +374,7 @@ def list_available_slots(request):
 
 @require_http_methods(['GET'])
 @permission_classes([IsAdminOrEnforcement])
-@require_roles('ADMIN', 'ATTENDANT')
+@require_roles('ADMIN', 'COUNTY_ADMIN', 'ENFORCEMENT')
 def list_fines(request):
 	qs = EnforcementFine.objects.select_related('parking_session', 'vehicle').all().values('fine_id', 'vehicle__plate_number', 'parking_session__session_id', 'amount', 'reason', 'status', 'authority_notified_at', 'created_at')
 	return JsonResponse(list(qs), safe=False)
@@ -382,7 +382,7 @@ def list_fines(request):
 
 @require_http_methods(['GET'])
 @permission_classes([IsAdminOrEnforcement])
-@require_roles('ADMIN', 'ATTENDANT')
+@require_roles('ADMIN', 'COUNTY_ADMIN', 'ENFORCEMENT')
 def list_authority_alerts(request):
 	qs = AuthorityAlert.objects.select_related('fine').all().values('alert_id', 'fine_id', 'message', 'channel', 'status', 'created_at', 'sent_at', 'acknowledged_at')
 	return JsonResponse(list(qs), safe=False)
@@ -391,7 +391,7 @@ def list_authority_alerts(request):
 @csrf_exempt
 @require_http_methods(['PATCH'])
 @permission_classes([IsAdminOrEnforcement])
-@require_roles('ADMIN', 'ATTENDANT')
+@require_roles('ADMIN', 'COUNTY_ADMIN', 'ENFORCEMENT')
 def acknowledge_authority_alert(request, alert_id):
 	try:
 		alert = AuthorityAlert.objects.select_related('fine').get(alert_id=alert_id)
@@ -409,7 +409,7 @@ def acknowledge_authority_alert(request, alert_id):
 @csrf_exempt
 @require_http_methods(['PATCH'])
 @permission_classes([IsAdminOrEnforcement])
-@require_roles('ADMIN', 'ATTENDANT')
+@require_roles('ADMIN', 'COUNTY_ADMIN', 'ENFORCEMENT')
 def resend_authority_alert(request, alert_id):
 	try:
 		alert = AuthorityAlert.objects.select_related('fine').get(alert_id=alert_id)
@@ -424,7 +424,7 @@ def resend_authority_alert(request, alert_id):
 @csrf_exempt
 @require_http_methods(['PATCH'])
 @permission_classes([IsAdminOrEnforcement])
-@require_roles('ADMIN', 'ENFORCEMENT')
+@require_roles('ADMIN', 'COUNTY_ADMIN', 'ENFORCEMENT')
 def waive_fine(request, fine_id):
 	try:
 		fine = EnforcementFine.objects.get(fine_id=fine_id)
