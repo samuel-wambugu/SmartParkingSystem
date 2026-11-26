@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f9fc" />
+    <title>Sign in | Smart Parking</title>
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <style>
+      body {
+        display: grid;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 8% 12%, rgba(214, 239, 231, 0.72), transparent 34%),
+          radial-gradient(circle at 92% 88%, rgba(240, 237, 255, 0.8), transparent 34%),
+          var(--color-surface-raised);
+      }
+
+      .login-shell {
+        display: grid;
+        width: min(calc(100% - 28px), 1080px);
+        margin: auto;
+        padding: 28px 0;
+      }
+
+      .login-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        justify-self: center;
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .login-brand__mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 8px;
+        background: var(--color-primary);
+        color: #fff;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+
+      .login-layout {
+        display: grid;
+        gap: 28px;
+        align-items: center;
+        margin-top: 36px;
+      }
+
+      .login-intro {
+        display: none;
+      }
+
+      .login-card {
+        width: 100%;
+        border: 1px solid rgba(208, 213, 221, 0.9);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.92);
+        padding: 24px;
+        box-shadow: 0 22px 60px rgba(16, 24, 40, 0.1);
+      }
+
+      .login-card__header {
+        margin-bottom: 24px;
+      }
+
+      .login-card__header h1 {
+        font-size: 30px;
+        line-height: 1.1;
+      }
+
+      .login-card__header p {
+        margin-top: 8px;
+        color: var(--color-ink-muted);
+        font-size: 14px;
+      }
+
+      .login-form {
+        display: grid;
+        gap: 18px;
+      }
+
+      .login-field {
+        display: grid;
+        gap: 7px;
+      }
+
+      .login-field label {
+        color: var(--color-ink);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .login-field input {
+        width: 100%;
+        min-height: 48px;
+        border: 1px solid var(--color-border-strong);
+        border-radius: 8px;
+        outline: 0;
+        background: #fff;
+        padding: 0 13px;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .login-field input:focus {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px rgba(23, 107, 91, 0.13);
+      }
+
+      .login-field input[aria-invalid="true"] {
+        border-color: var(--color-danger);
+      }
+
+      .field-error {
+        min-height: 18px;
+        color: var(--color-danger);
+        font-size: 12px;
+      }
+
+      .form-error {
+        border: 1px solid #fecdca;
+        border-radius: 8px;
+        background: var(--color-danger-soft);
+        padding: 11px 12px;
+        color: var(--color-danger);
+        font-size: 13px;
+      }
+
+      .login-submit {
+        width: 100%;
+        min-height: 48px;
+        margin-top: 2px;
+      }
+
+      .login-note {
+        margin-top: 20px;
+        color: var(--color-ink-subtle);
+        font-size: 12px;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      .login-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        color: var(--color-primary);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .login-kicker::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #ffb547;
+        content: "";
+      }
+
+      .login-intro h2 {
+        max-width: 460px;
+        font-size: clamp(38px, 6vw, 64px);
+        line-height: 1;
+      }
+
+      .login-intro p {
+        max-width: 400px;
+        margin-top: 18px;
+        color: var(--color-ink-muted);
+        font-size: 16px;
+      }
+
+      .login-assurance {
+        display: grid;
+        gap: 12px;
+        margin-top: 30px;
+        color: var(--color-ink-muted);
+        font-size: 13px;
+      }
+
+      .login-assurance span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .login-assurance span::before {
+        display: grid;
+        width: 20px;
+        height: 20px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--color-success-soft);
+        color: var(--color-success);
+        content: "✓";
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      @media (min-width: 760px) {
+        .login-shell {
+          padding: 44px 0;
+        }
+
+        .login-brand {
+          justify-self: start;
+        }
+
+        .login-layout {
+          grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+          gap: clamp(48px, 9vw, 130px);
+          margin-top: 72px;
+        }
+
+        .login-intro {
+          display: block;
+        }
+
+        .login-card {
+          padding: 34px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="login-shell">
+      <a class="login-brand" href="../homepage.html" aria-label="Smart Parking home">
+        <span class="login-brand__mark">SP</span>
+        <span>Smart Parking</span>
+      </a>
+
+      <div class="login-layout">
+        <section class="login-intro" aria-labelledby="welcome-heading">
+          <span class="login-kicker">Secure access</span>
+          <h2 id="welcome-heading">Keep the city moving.</h2>
+          <p>One calm workspace for parking operations, enforcement, and property owners.</p>
+          <div class="login-assurance" aria-label="Security features">
+            <span>Role-based access</span>
+            <span>Protected session tokens</span>
+          </div>
+        </section>
+
+        <section class="login-card" aria-labelledby="login-heading">
+          <header class="login-card__header">
+            <h1 id="login-heading">Welcome back</h1>
+            <p>Sign in to continue to your workspace.</p>
+          </header>
+
+          <form id="login-form" class="login-form" novalidate>
+            <div class="login-field">
+              <label for="username">Email or username</label>
+              <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="username-error" required />
+              <p id="username-error" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="login-field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" aria-describedby="password-error" required />
+              <p id="password-error" class="field-error" role="alert"></p>
+            </div>
+
+            <p id="form-error" class="form-error" role="alert" hidden></p>
+            <button id="login-button" class="btn btn--primary login-submit" type="submit">Sign in</button>
+          </form>
+          <p class="login-note">Access is managed by your parking authority or property administrator.</p>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="../js/pages/login.js"></script>
+  </body>
+</html>

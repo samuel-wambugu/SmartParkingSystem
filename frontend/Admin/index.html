@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="../common/assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark">SP</div>
+        <div>
+          <p class="eyebrow">Administration</p>
+          <h1>Control center</h1>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html" class="active">Admin</a>
+        <a href="../common/index.html">System guide</a>
+      </nav>
+    </header>
+
+    <main class="role-shell">
+      <div class="status-banner">
+          <span><strong>Admin scope:</strong> Accounts, revenue, vehicles, attendants, and alerts</span>
+        <span class="badge neutral" id="sessionState">Demo mode</span>
+      </div>
+
+      <div class="page-header">
+        <div>
+          <p class="eyebrow accent">What you can manage</p>
+          <h2>Keep the whole operation moving</h2>
+        </div>
+        <div class="header-actions">
+          <button class="secondary" id="refreshAdminData">Refresh report</button>
+          <button class="primary" id="focusAccountForm">Create staff account</button>
+        </div>
+      </div>
+
+      <section class="summary-grid">
+        <article class="summary-card positive">
+          <span class="label">Vehicles in system</span>
+          <strong>1,286</strong>
+          <span class="trend">+8.2% this month</span>
+        </article>
+        <article class="summary-card warning">
+          <span class="label">Cars parked now</span>
+          <strong>146</strong>
+          <span class="trend">+12 live today</span>
+        </article>
+        <article class="summary-card">
+          <span class="label">Revenue collected</span>
+          <strong>KSh 486K</strong>
+          <span class="trend">+6.5% this week</span>
+        </article>
+        <article class="summary-card danger">
+          <span class="label">Open enforcement cases</span>
+          <strong>34</strong>
+          <span class="trend">9 need escalation</span>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="data-table">
+          <h3>Account directory</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>Phone</th>
+                  <th>Access</th>
+                  <th>Default plate</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>samuel_w</td>
+                  <td><span class="badge neutral">ADMIN</span></td>
+                  <td>+254700100201</td>
+                  <td><span class="badge success">Enabled</span></td>
+                  <td>KAA 221L</td>
+                </tr>
+                <tr>
+                  <td>maria_j</td>
+                  <td><span class="badge warning">ATTENDANT</span></td>
+                  <td>+254712883211</td>
+                  <td><span class="badge success">Enabled</span></td>
+                  <td>KCB 441P</td>
+                </tr>
+                <tr>
+                  <td>daniel_n</td>
+                  <td><span class="badge neutral">DRIVER</span></td>
+                  <td>+254702909090</td>
+                  <td><span class="badge success">Enabled</span></td>
+                  <td>KDG 998D</td>
+                </tr>
+                <tr>
+                  <td>francis_k</td>
+                  <td><span class="badge neutral">DRIVER</span></td>
+                  <td>+254716210888</td>
+                  <td><span class="badge danger">Suspended</span></td>
+                  <td>KBJ 110Q</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="form-card">
+          <h3 id="account-form-title">Create or approve staff access</h3>
+          <p class="muted">Only Admins can create accounts. Use access status to approve or suspend staff.</p>
+          <form class="form-grid" id="account-form">
+            <div>
+              <label for="account-username">Username</label>
+              <input id="account-username" type="text" placeholder="e.g. gate_attendant" required />
+            </div>
+            <div>
+              <label for="account-role">Staff role</label>
+              <select id="account-role">
+                <option>ATTENDANT</option>
+                <option>ADMIN</option>
+              </select>
+            </div>
+            <div><label for="account-phone">Phone number</label><input id="account-phone" type="tel" placeholder="+254..." required /></div>
+            <div><label for="account-email">Email</label><input id="account-email" type="email" placeholder="staff@example.com" /></div>
+            <div><label for="account-password">Temporary password</label><input id="account-password" type="password" minlength="8" placeholder="At least 8 characters" required /></div>
+            <div><label for="account-access">Access decision</label><select id="account-access"><option value="true">Approve access</option><option value="false">Keep suspended</option></select></div>
+            <div class="form-actions">
+              <button class="primary" type="submit">Save staff account</button>
+              <button class="secondary" type="reset">Clear</button>
+            </div>
+          </form>
+        </aside>
+      </section>
+
+      <section class="content-grid" style="margin-top: 22px;">
+        <article class="data-table">
+          <h3>Recent payment activity</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Transaction</th>
+                  <th>Provider</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>TXN-10021</td>
+                  <td>MPESA</td>
+                  <td>KSh 780</td>
+                  <td><span class="badge success">SUCCESS</span></td>
+                  <td>08:20 AM</td>
+                </tr>
+                <tr>
+                  <td>TXN-10018</td>
+                  <td>CARD</td>
+                  <td>KSh 640</td>
+                  <td><span class="badge neutral">PROCESSING</span></td>
+                  <td>07:52 AM</td>
+                </tr>
+                <tr>
+                  <td>TXN-10014</td>
+                  <td>MPESA</td>
+                  <td>KSh 920</td>
+                  <td><span class="badge warning">FAILED</span></td>
+                  <td>Yesterday</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="activity-card">
+          <h3>Authority alerts</h3>
+          <div class="list-stack">
+            <div class="activity-item">
+              <div>
+                <strong>Alert #A-2581</strong>
+                <p>Unpaid parking detected for KAA 221L</p>
+              </div>
+              <span class="badge warning">Pending</span>
+            </div>
+            <div class="activity-item">
+              <div>
+                <strong>Alert #A-2578</strong>
+                <p>Outstanding fine for KCB 441P</p>
+              </div>
+              <span class="badge danger">Escalated</span>
+            </div>
+            <div class="activity-item">
+              <div>
+                <strong>Alert #A-2574</strong>
+                <p>Payment processing issue resolved</p>
+              </div>
+              <span class="badge success">Sent</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>

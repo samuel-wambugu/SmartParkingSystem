@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attendant Dashboard</title>
+    <link rel="stylesheet" href="../common/assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark">SP</div>
+        <div>
+          <p class="eyebrow">Attendant operations</p>
+          <h1>Gate desk</h1>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html" class="active">Attendant</a>
+        <a href="../common/index.html">Operations guide</a>
+      </nav>
+    </header>
+
+    <main class="role-shell">
+      <div class="status-banner">
+        <span><strong>Attendant scope:</strong> Register vehicles, monitor slots, sessions, fines, and alerts</span>
+        <span class="badge neutral" id="sessionState">Demo mode</span>
+      </div>
+
+      <div class="page-header">
+        <div>
+          <p class="eyebrow accent">Live yard control</p>
+          <h2>Run the gate with confidence</h2>
+        </div>
+        <div class="header-actions">
+          <button class="secondary" id="refreshAttendantData">Refresh board</button>
+          <button class="primary" type="button" id="focusVehicleForm">Register vehicle</button>
+        </div>
+      </div>
+
+      <section class="summary-grid">
+        <article class="summary-card positive">
+          <span class="label">Active sessions</span>
+          <strong>42</strong>
+          <span class="trend">+5 today</span>
+        </article>
+        <article class="summary-card">
+          <span class="label">Available slots</span>
+          <strong>17</strong>
+          <span class="trend">3 near gate A</span>
+        </article>
+        <article class="summary-card warning">
+          <span class="label">Open fines to review</span>
+          <strong>12</strong>
+          <span class="trend">3 escalated</span>
+        </article>
+        <article class="summary-card danger">
+          <span class="label">Authority alerts</span>
+          <strong>6</strong>
+          <span class="trend">2 pending</span>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="form-card">
+          <h3>Register vehicle</h3>
+          <form class="form-grid" id="attendant-vehicle-form">
+            <div class="field-row">
+              <div>
+                <label>Plate number</label>
+                <input id="attendant-plate" type="text" value="KAA 221L" required />
+              </div>
+              <div>
+                <label>Owner name</label>
+                <input id="attendant-owner" type="text" value="Samuel Wambugu" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div>
+                <label>Owner phone</label>
+                <input id="attendant-phone" type="tel" value="+254700123456" />
+              </div>
+              <div>
+                <label>Slot preference</label>
+                <select>
+                  <option>Gate A / Slot 3</option>
+                  <option>Gate B / Slot 7</option>
+                  <option>VIP / Slot 9</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="primary" type="submit">Register vehicle</button>
+              <button class="secondary" type="button">Clear form</button>
+            </div>
+          </form>
+        </article>
+
+        <aside class="activity-card">
+          <h3>Active parking sessions</h3>
+          <div class="list-stack">
+            <div class="activity-item">
+              <div>
+                <strong>KAA 221L</strong>
+                <p>Slot A3 • Entry 08:10</p>
+              </div>
+              <span class="badge success">Active</span>
+            </div>
+            <div class="activity-item">
+              <div>
+                <strong>KDG 998D</strong>
+                <p>Slot B7 • Entry 08:32</p>
+              </div>
+              <span class="badge success">Active</span>
+            </div>
+            <div class="activity-item">
+              <div>
+                <strong>KBJ 110Q</strong>
+                <p>Slot C2 • Entry 09:14</p>
+              </div>
+              <span class="badge warning">Pending payment</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="content-grid" style="margin-top: 22px;">
+        <article class="data-table">
+          <h3>Slot availability</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Slot</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Last update</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>A1</td>
+                  <td>Gate A</td>
+                  <td><span class="badge success">Available</span></td>
+                  <td>2 mins ago</td>
+                </tr>
+                <tr>
+                  <td>A3</td>
+                  <td>Gate A</td>
+                  <td><span class="badge neutral">Occupied</span></td>
+                  <td>12 mins ago</td>
+                </tr>
+                <tr>
+                  <td>B7</td>
+                  <td>Gate B</td>
+                  <td><span class="badge neutral">Occupied</span></td>
+                  <td>5 mins ago</td>
+                </tr>
+                <tr>
+                  <td>C5</td>
+                  <td>Gate C</td>
+                  <td><span class="badge warning">Out of service</span></td>
+                  <td>1 hour ago</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="activity-card">
+          <h3>Authority alerts</h3>
+          <div class="list-stack" id="attendant-alerts">
+            <div class="activity-item">
+              <div>
+                <strong>KAA 221L</strong>
+                <p>Unpaid exit • KSh 780 due</p>
+              </div>
+              <button class="success" type="button">Acknowledge</button>
+            </div>
+            <div class="activity-item">
+              <div>
+                <strong>KBJ 110Q</strong>
+                <p>Vehicle left without payment</p>
+              </div>
+              <button class="warning" type="button">Resend</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>

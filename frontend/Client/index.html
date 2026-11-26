@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Client Dashboard</title>
+    <link rel="stylesheet" href="../common/assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark">SP</div>
+        <div>
+          <p class="eyebrow">Driver portal</p>
+          <h1>My parking account</h1>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <a href="../common/index.html">Overview</a>
+        <a href="../Admin/index.html">Admin</a>
+        <a href="../Attendant/index.html">Attendant</a>
+        <a href="index.html" class="active">Client</a>
+      </nav>
+    </header>
+
+    <main class="role-shell">
+      <div class="status-banner">
+        <span><strong>Driver portal:</strong> Secure account view and payment status</span>
+        <span class="badge neutral" id="sessionState">Demo mode</span>
+      </div>
+
+      <div class="page-header">
+        <div>
+          <p class="eyebrow accent">Self-service</p>
+          <h2>My vehicle & payment status</h2>
+        </div>
+        <div class="header-actions">
+          <button class="secondary" id="loadClientData">View history</button>
+          <button class="primary">Pay now</button>
+        </div>
+      </div>
+
+      <section class="summary-grid">
+        <article class="summary-card positive">
+          <span class="label">My vehicle</span>
+          <strong>KAA 221L</strong>
+          <span class="trend">Inside yard</span>
+        </article>
+        <article class="summary-card">
+          <span class="label">Current charge</span>
+          <strong>KSh 780</strong>
+          <span class="trend">2h 15m parked</span>
+        </article>
+        <article class="summary-card warning">
+          <span class="label">Payment method</span>
+          <strong>MPESA</strong>
+          <span class="trend">+2547•••456</span>
+        </article>
+        <article class="summary-card danger">
+          <span class="label">Alerts</span>
+          <strong>1</strong>
+          <span class="trend">Unpaid exit</span>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="data-table">
+          <h3>Vehicle record</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Plate</th>
+                  <th>Owner</th>
+                  <th>Phone</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>KAA 221L</td>
+                  <td>Samuel Wambugu</td>
+                  <td>+254700123456</td>
+                  <td><span class="badge success">Inside yard</span></td>
+                  <td>May 13, 2026</td>
+                </tr>
+                <tr>
+                  <td>KDG 998D</td>
+                  <td>Samuel Wambugu</td>
+                  <td>+254700123456</td>
+                  <td><span class="badge neutral">Parked</span></td>
+                  <td>May 15, 2026</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="form-card">
+          <h3>Payment form</h3>
+          <form class="form-grid" id="client-payment-form">
+            <div>
+              <label for="client-plate">Plate number</label>
+              <input id="client-plate" type="text" value="KAA 221L" required />
+            </div>
+            <div>
+              <label for="client-amount">Amount</label>
+              <input id="client-amount" type="text" value="KSh 780" required />
+            </div>
+            <div>
+              <label for="client-provider">Payment provider</label>
+              <select id="client-provider">
+                <option>MPESA</option>
+                <option>Card</option>
+              </select>
+            </div>
+            <div>
+              <label for="client-phone">Phone number</label>
+              <input id="client-phone" type="tel" value="+254700123456" required />
+            </div>
+            <div class="form-actions">
+              <button class="primary" type="submit">Pay now</button>
+              <button class="secondary" type="button">Save for later</button>
+            </div>
+          </form>
+        </aside>
+      </section>
+
+      <section class="content-grid" style="margin-top: 22px;">
+        <article class="data-table">
+          <h3>Recent parking history</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Session</th>
+                  <th>Slot</th>
+                  <th>Duration</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>SES-1042</td>
+                  <td>A3</td>
+                  <td>2h 15m</td>
+                  <td>KSh 780</td>
+                  <td><span class="badge warning">Pending</span></td>
+                </tr>
+                <tr>
+                  <td>SES-1032</td>
+                  <td>B7</td>
+                  <td>1h 40m</td>
+                  <td>KSh 620</td>
+                  <td><span class="badge success">Paid</span></td>
+                </tr>
+                <tr>
+                  <td>SES-1024</td>
+                  <td>C2</td>
+                  <td>3h 10m</td>
+                  <td>KSh 950</td>
+                  <td><span class="badge success">Paid</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="activity-card">
+          <h3>Quick actions</h3>
+          <div class="list-stack">
+            <div class="activity-item">
+              <div>
+                <strong>Find my car</strong>
+                <p>Locate the current slot</p>
+              </div>
+              <button class="secondary" type="button">Search</button>
+            </div>
+            <div class="activity-item">
+              <div>
+                <strong>Parking fee</strong>
+                <p>Check amount due</p>
+              </div>
+              <button class="secondary" type="button">Check</button>
+            </div>
+            <div class="activity-item">
+              <div>
+                <strong>Notifications</strong>
+                <p>Payment and alert updates</p>
+              </div>
+              <button class="success" type="button">View</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>

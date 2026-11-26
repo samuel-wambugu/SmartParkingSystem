@@ -1,0 +1,37 @@
+Complete the Owner portal phase:
+1. Operator onboarding: an ADMIN creates an OPERATOR_OWNER account linked to an
+   Operator. Owners manage only their own zones (create/edit zones, rates,
+   capacity) and see only their own sessions, transactions and violations.
+2. Commission: a configurable platform percentage per Operator. Each paid
+   transaction records the commission and the owner's net amount (Decimal).
+3. Payout records: a Payout model (operator, period, gross, commission, net,
+   status PENDING/PAID, reference). ADMIN generates and marks payouts.
+4. Endpoints for the above with tests proving an owner can never see another
+   operator's data. Regenerate docs/openapi.yml.
+5. Update owner.html to show earnings, commission, payouts and zone management,
+   and add an admin payouts page. Update PROGRESS.md.
+
+Add notifications:
+1. An SMS service wrapper (Africa's Talking, sandbox mode via env variables)
+   with a fake backend for tests.
+2. Celery tasks: payment receipt SMS to the payer's phone, fine-issued alert to
+   enforcement officers, and a reminder before a session's grace period ends.
+3. A receipt page, receipt.html, reachable by a signed, expiring link from the
+   SMS, showing the payment details with no login.
+4. Tests, regenerate the schema, update PROGRESS.md.
+
+
+Complete the Hardening and Demo phases:
+
+Run a security review: endpoints missing explicit permission_classes, secrets
+in logs or error messages, CORS, throttles, file upload risks. Fix what you
+find.
+Make 2FA mandatory for ADMIN in production settings.
+Verify docs/openapi.yml, js/endpoints.js and every page agree. Fix mismatches.
+Add a full-flow integration test: ENTRY event, lookup, STK push, callback,
+status paid, EXIT allowed. And the unpaid flow: EXIT creates a violation.
+Write README.md with setup, env variables, how to run backend, Celery and
+frontend, how to seed demo data, and a 5-minute client demo script.
+Add a docker-compose.yml (Django, PostgreSQL, Redis, Celery) if not present.
+Update docs/PROGRESS.md and report anything unfinished.
+Don't ask questions; list assumptions.

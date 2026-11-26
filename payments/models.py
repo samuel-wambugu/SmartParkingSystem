@@ -34,4 +34,3 @@ class PaymentTransaction(models.Model):
         return self.transaction_id
 
 
-
